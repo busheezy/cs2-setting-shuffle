@@ -1,7 +1,7 @@
 # Settings Shuffle
 
 A localhost control panel and a transparent 1920 x 1080 OBS browser source. The
-sensitivity wheel uses 24 evenly spaced values, shuffles their positions each spin, and saves a one-line CS2 config after the wheel stops.
+sensitivity wheel uses 24 evenly spaced values, shuffles their positions each spin, and saves a CS2 config after the wheel stops. Executing the config applies the sensitivity and prints it in the console.
 
 ## Run locally
 

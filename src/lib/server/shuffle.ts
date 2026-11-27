@@ -47,7 +47,8 @@ function readBound(raw: string) {
 }
 
 export function getConfig(roll: SensitivityRoll) {
-	return `sensitivity ${String(roll.value)}\n`;
+	const value = String(roll.value);
+	return `sensitivity ${value}\necho "Sensitivity set to: ${value}"\nsnd_sos_start_soundevent ui.rush.slidein.attack\n`;
 }
 
 export function startShuffle() {
