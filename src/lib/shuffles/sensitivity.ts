@@ -1,0 +1,25 @@
+export const dropDuration = 650;
+export const spinDuration = 8500;
+export const rollDuration = dropDuration + spinDuration;
+export const resultDuration = 2500;
+
+export type SensitivityRoll = {
+	kind: 'sensitivity';
+	id: string;
+	min: number;
+	max: number;
+	value: number;
+	winningPocket: number;
+	startedAt: number;
+};
+
+export type Shuffle = {
+	roll: SensitivityRoll;
+	status: 'rolling' | 'ready' | 'failed';
+	completedAt?: number;
+	confirmedAt?: number;
+};
+
+export function formatSensitivity(value: number) {
+	return value.toFixed(2);
+}
