@@ -5,11 +5,14 @@ sensitivity wheel uses 24 evenly spaced values, shuffles their positions each sp
 
 ## Run locally
 
-1. Install Node.js 22.12 or later and run `npm ci`.
-2. Copy `.env.example` to `.env` and set the minimum and maximum sensitivity.
+1. Install Node.js 22.12 or later.
+2. To customize the sensitivity range, copy `.env.example` to `.env` and set the minimum and maximum.
    Both endpoints are inclusive. Use up to two decimal places and values
    between `0.01` and `100`.
-3. Run `npm run dev` or build with `npm run build` and run `npm start`.
+3. On Windows, double-click **Start Settings Shuffle.bat**. It installs the
+   dependencies, builds the app, and runs the server in the same window. Keep
+   that window open while using the app. Close it to stop the server.
+   To start from a terminal, run `npm ci`, `npm run build`, then `npm start`.
 4. Open the control panel at `http://127.0.0.1:5173`.
 5. In OBS, add a Browser Source at `http://127.0.0.1:5173/overlay`. Set its
    width to `1920`, height to `1080`, and custom frame rate to `60`. Enable
