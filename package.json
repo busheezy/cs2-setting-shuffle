@@ -9,7 +9,7 @@
 	"scripts": {
 		"dev": "vite dev --host 127.0.0.1 --port 5173 --strictPort",
 		"build": "vite build",
-		"start": "node --env-file-if-exists=.env scripts/start.mjs",
+		"start": "node --experimental-strip-types --env-file-if-exists=.env src/start.ts",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint . && prettier --check .",
 		"format": "prettier --write ."
@@ -34,6 +34,7 @@
 		"vite": "^7.0.0"
 	},
 	"dependencies": {
+		"koffi": "^3.3.8",
 		"matter-js": "0.20.0"
 	}
 }

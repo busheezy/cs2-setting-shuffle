@@ -16,14 +16,18 @@ export function getShuffle() {
 }
 
 export function confirmApply() {
-	if (current?.status !== 'ready' || current.confirmedAt !== undefined) return;
+	if (current?.status !== 'ready' || current.confirmedAt !== undefined) {
+		return;
+	}
 	current = { ...current, confirmedAt: Date.now() };
 }
 
 export function getRange() {
 	const min = readBound(getSetting('SHUFFLE_MIN') ?? '0.5');
 	const max = readBound(getSetting('SHUFFLE_MAX') ?? '5');
-	if (min >= max) throw new Error('SHUFFLE_MIN must be below SHUFFLE_MAX.');
+	if (min >= max) {
+		throw new Error('SHUFFLE_MIN must be below SHUFFLE_MAX.');
+	}
 	return { min: min / 100, max: max / 100 };
 }
 
@@ -47,13 +51,17 @@ export function getConfig(roll: SensitivityRoll) {
 }
 
 export function startShuffle() {
-	if (current?.status === 'rolling') return null;
+	if (current?.status === 'rolling') {
+		return null;
+	}
 	const { min, max } = getRange();
 	const id = randomUUID();
 	const pockets = drawWheelPockets(min, max, id);
 	const winningPocket = randomInt(pockets.length);
 	const value = pockets[winningPocket];
-	if (value === undefined) throw new Error('The winning pocket has no sensitivity value.');
+	if (value === undefined) {
+		throw new Error('The winning pocket has no sensitivity value.');
+	}
 	const roll: SensitivityRoll = {
 		kind: 'sensitivity',
 		id,
@@ -89,16 +97,19 @@ async function saveConfig(roll: SensitivityRoll) {
 
 	const approvedSteamOutput =
 		process.platform === 'win32' && !relative(directory, approvedCfgDirectory);
-	const canonicalDirectory = approvedSteamOutput
-		? await realpath(directory)
-		: await prepareLocalDirectory(workspace, directory);
-	if (approvedSteamOutput && relative(canonicalDirectory, approvedCfgDirectory)) {
-		throw new Error('The approved CS2 cfg directory resolves to a different location.');
+	let canonicalDirectory: string;
+	let stagingDirectory: string;
+	if (approvedSteamOutput) {
+		canonicalDirectory = await realpath(directory);
+		if (relative(canonicalDirectory, approvedCfgDirectory)) {
+			throw new Error('The approved CS2 cfg directory resolves to a different location.');
+		}
+		stagingDirectory = await prepareLocalDirectory(workspace, resolve(workspace, 'output'));
+	} else {
+		canonicalDirectory = await prepareLocalDirectory(workspace, directory);
+		stagingDirectory = canonicalDirectory;
 	}
 
-	const stagingDirectory = approvedSteamOutput
-		? await prepareLocalDirectory(workspace, resolve(workspace, 'output'))
-		: canonicalDirectory;
 	const destination = resolve(canonicalDirectory, configName);
 	const temporary = resolve(stagingDirectory, `.${roll.id}.tmp`);
 	try {
@@ -118,7 +129,9 @@ async function prepareLocalDirectory(workspace: string, directory: string) {
 			assertLocalPath(workspace, await realpath(parent));
 			break;
 		} catch (error) {
-			if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error;
+			if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') {
+				throw error;
+			}
 			parent = dirname(parent);
 		}
 	}

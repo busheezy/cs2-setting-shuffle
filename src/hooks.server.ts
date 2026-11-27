@@ -1,4 +1,24 @@
+import { building } from '$app/environment';
+import { env } from '$env/dynamic/private';
+import { startHotkeys } from '$lib/server/hotkeys';
 import { error, type Handle } from '@sveltejs/kit';
+
+export async function init() {
+	if (building || process.platform !== 'win32' || !('SHUFFLE_HOTKEY' in env)) {
+		return;
+	}
+
+	const shortcut = env.SHUFFLE_HOTKEY.trim();
+	if (!shortcut) {
+		return;
+	}
+
+	try {
+		await startHotkeys(shortcut);
+	} catch (error) {
+		console.error('Could not enable shuffle hotkeys.', error);
+	}
+}
 
 export const handle: Handle = ({ event, resolve }) => {
 	const host = event.request.headers.get('host');

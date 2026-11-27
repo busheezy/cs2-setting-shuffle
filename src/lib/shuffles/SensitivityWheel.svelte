@@ -41,7 +41,12 @@
 	const pocket = $derived(
 		(pocketCount - (Math.round(rotation / pocketAngle) % pocketCount)) % pocketCount
 	);
-	const display = $derived(roll ? formatSensitivity(pocketValue(pocket)) : '--.--');
+	const display = $derived.by(() => {
+		if (!roll) {
+			return '--.--';
+		}
+		return formatSensitivity(pocketValue(pocket));
+	});
 
 	function pocketValue(index: number) {
 		return layout[index] ?? min;
@@ -57,10 +62,14 @@
 		try {
 			const context = new AudioContext();
 			audio = context;
-			if (context.state === 'suspended') void context.resume().catch(() => undefined);
+			if (context.state === 'suspended') {
+				void context.resume().catch(() => undefined);
+			}
 
 			const response = await fetch('/audio/roulette-tick.wav', { signal });
-			if (!response.ok) return;
+			if (!response.ok) {
+				return;
+			}
 
 			const buffer = await context.decodeAudioData(await response.arrayBuffer());
 			signal.throwIfAborted();
@@ -83,7 +92,9 @@
 		const context = audio;
 		const buffer = tickBuffer;
 		const bus = tickBus;
-		if (context?.state !== 'running' || !buffer || !bus) return false;
+		if (context?.state !== 'running' || !buffer || !bus) {
+			return false;
+		}
 
 		const now = Date.now();
 		const audioNow = context.currentTime;
@@ -94,7 +105,9 @@
 			const releases = frame.releases - previousReleases;
 			previousReleases = frame.releases;
 			const delay = start + index * frameDuration - now;
-			if (releases === 0 || delay < 0) continue;
+			if (releases === 0 || delay < 0) {
+				continue;
+			}
 
 			const speed = (frame.speed * simulation.duration * 1000) / spinDuration;
 			const impact = Math.min(speed / 540, 1);
@@ -113,7 +126,9 @@
 	}
 
 	$effect(() => {
-		if (startedAt === undefined || rollId === undefined) return;
+		if (startedAt === undefined || rollId === undefined) {
+			return;
+		}
 		const launchSeed = Number.parseInt(rollId.slice(-8), 16);
 		const launchVelocity = 0.165 + 0.06 * (launchSeed / 4294967296);
 		const simulation = simulateWheel(pocketAngle, launchVelocity);
@@ -127,11 +142,16 @@
 		function animate() {
 			const now = Date.now();
 			const time = Math.min(1, Math.max(0, (now - start) / spinDuration));
-			const sample = reduceMotion ? simulation.rest : sampleWheel(simulation, time);
+			let sample = simulation.rest;
+			if (!reduceMotion) {
+				sample = sampleWheel(simulation, time);
+			}
 			rotation = offset + sample.angle;
 			stopperDeflection = sample.deflection;
 
-			if (time === 1) return;
+			if (time === 1) {
+				return;
+			}
 
 			if (sound && !reduceMotion && !ticksScheduled) {
 				ticksScheduled = scheduleTicks(simulation, start);
@@ -146,13 +166,17 @@
 	});
 
 	$effect(() => {
-		if (!sound) return;
+		if (!sound) {
+			return;
+		}
 		const controller = new AbortController();
 		void prepareTick(controller.signal);
 
 		return () => {
 			controller.abort();
-			if (audio) void audio.close().catch(() => undefined);
+			if (audio) {
+				void audio.close().catch(() => undefined);
+			}
 			audio = undefined;
 			tickBuffer = undefined;
 			tickBus = undefined;

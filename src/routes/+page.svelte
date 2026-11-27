@@ -12,13 +12,16 @@
 	let connectionError = $state('');
 	let actionError = $state('');
 	const busy = $derived(pending || shuffle?.status === 'rolling');
-	const message = $derived(
-		connectionError ||
-			actionError ||
-			(shuffle?.status === 'failed'
-				? 'Config could not be saved. Check the server output path.'
-				: '')
-	);
+	const message = $derived.by(() => {
+		const error = connectionError || actionError;
+		if (error) {
+			return error;
+		}
+		if (shuffle?.status === 'failed') {
+			return 'Config could not be saved. Check the server output path.';
+		}
+		return '';
+	});
 
 	onMount(() =>
 		watchShuffle(
@@ -27,12 +30,20 @@
 				range = snapshot.range;
 				const next = snapshot.shuffle;
 				if (!next) {
-					if (shuffle?.status !== 'rolling' || Date.now() - shuffle.roll.startedAt >= rollDuration)
+					if (
+						shuffle?.status !== 'rolling' ||
+						Date.now() - shuffle.roll.startedAt >= rollDuration
+					) {
 						shuffle = null;
+					}
 					return;
 				}
-				if (shuffle && next.roll.startedAt < shuffle.roll.startedAt) return;
-				if (hasShuffleChanged(next)) shuffle = next;
+				if (shuffle && next.roll.startedAt < shuffle.roll.startedAt) {
+					return;
+				}
+				if (hasShuffleChanged(next)) {
+					shuffle = next;
+				}
 			},
 			(error) => {
 				connectionError = error;
@@ -49,13 +60,19 @@
 	}
 
 	async function shuffleSettings() {
-		if (busy || !range || connectionError) return;
+		if (busy || !range || connectionError) {
+			return;
+		}
 		pending = true;
 		actionError = '';
 		try {
 			shuffle = await requestShuffle();
 		} catch (error) {
-			actionError = error instanceof Error ? error.message : 'Could not start the shuffle.';
+			if (error instanceof Error) {
+				actionError = error.message;
+			} else {
+				actionError = 'Could not start the shuffle.';
+			}
 		} finally {
 			pending = false;
 		}
@@ -77,7 +94,11 @@
 		<section aria-label="Shuffle controls">
 			<div class="actions">
 				<button onclick={shuffleSettings} disabled={busy || !range || !!connectionError}>
-					{busy ? 'Shuffling...' : 'Shuffle'}
+					{#if busy}
+						Shuffling...
+					{:else}
+						Shuffle
+					{/if}
 				</button>
 				<form action={resolve('/api/config')} method="get">
 					<input type="hidden" name="id" value={shuffle?.roll.id ?? ''} />

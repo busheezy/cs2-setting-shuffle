@@ -29,5 +29,6 @@ export default ts.config(
 		rules: { complexity: ['error', 10], 'max-depth': ['error', 3] }
 	},
 	prettier,
-	...svelte.configs.prettier
+	...svelte.configs.prettier,
+	{ rules: { curly: ['error', 'all'], 'no-ternary': 'error' } }
 );

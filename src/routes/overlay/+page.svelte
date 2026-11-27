@@ -7,6 +7,12 @@
 	import ShuffleVisual from '$lib/shuffles/ShuffleVisual.svelte';
 
 	let active = $state<Shuffle | null>(null);
+	const visibleShuffles = $derived.by(() => {
+		if (!active) {
+			return [];
+		}
+		return [active];
+	});
 
 	function wheelEnter(node: Element): TransitionConfig {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -58,8 +64,9 @@
 					active = null;
 					return;
 				}
-				if (active?.roll.id !== shuffle.roll.id || active.status !== shuffle.status)
+				if (active?.roll.id !== shuffle.roll.id || active.status !== shuffle.status) {
 					active = shuffle;
+				}
 			},
 			() => undefined
 		)
@@ -69,7 +76,7 @@
 <svelte:head><title>Settings Shuffle | OBS Overlay</title></svelte:head>
 
 <main>
-	{#each active ? [active] : [] as visibleShuffle (visibleShuffle.roll.id)}
+	{#each visibleShuffles as visibleShuffle (visibleShuffle.roll.id)}
 		<div class="drop" in:wheelEnter|global out:wheelExit|global>
 			<ShuffleVisual shuffle={visibleShuffle} sound />
 		</div>

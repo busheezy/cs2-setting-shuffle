@@ -69,11 +69,18 @@ export function simulateWheel(pocketAngle: number, launchVelocity: number) {
 	let lastReleasedPocket = 0;
 	Events.on(engine, 'collisionEnd', ({ pairs }) => {
 		for (const pair of pairs) {
-			const peg = pair.bodyA === flapper ? pair.bodyB : pair.bodyA;
-			if (peg.position.x <= wheel.position.x) continue;
+			let peg = pair.bodyA;
+			if (peg === flapper) {
+				peg = pair.bodyB;
+			}
+			if (peg.position.x <= wheel.position.x) {
+				continue;
+			}
 
 			const pocket = Math.floor((wheel.angle * degreesPerRadian) / pocketAngle + 0.5);
-			if (pocket <= lastReleasedPocket) continue;
+			if (pocket <= lastReleasedPocket) {
+				continue;
+			}
 
 			lastReleasedPocket = pocket;
 			releases++;
@@ -105,8 +112,14 @@ export function simulateWheel(pocketAngle: number, launchVelocity: number) {
 
 		const wheelAtRest = Math.abs(Body.getAngularVelocity(wheel)) < 0.0002;
 		const stopperAtRest = Math.abs(Body.getAngularVelocity(flapper)) < 0.0002;
-		quietFrames = wheelAtRest && stopperAtRest ? quietFrames + 1 : 0;
-		if (quietFrames >= 12) break;
+		if (!wheelAtRest || !stopperAtRest) {
+			quietFrames = 0;
+			continue;
+		}
+		quietFrames++;
+		if (quietFrames >= 12) {
+			break;
+		}
 	}
 
 	const rest = {

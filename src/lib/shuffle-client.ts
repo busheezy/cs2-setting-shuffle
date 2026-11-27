@@ -31,15 +31,21 @@ export function watchShuffle(
 				throw new Error(body.message ?? 'Could not read shuffle status.');
 			}
 			const snapshot = (await response.json()) as Snapshot;
-			if (!controller.signal.aborted) update(snapshot);
+			if (!controller.signal.aborted) {
+				update(snapshot);
+			}
 		} catch (error) {
 			if (!controller.signal.aborted) {
-				onError(
-					error instanceof Error ? error.message : 'Could not connect to the shuffle server.'
-				);
+				let message = 'Could not connect to the shuffle server.';
+				if (error instanceof Error) {
+					message = error.message;
+				}
+				onError(message);
 			}
 		} finally {
-			if (!controller.signal.aborted) timer = setTimeout(() => void poll(), 180);
+			if (!controller.signal.aborted) {
+				timer = setTimeout(() => void poll(), 180);
+			}
 		}
 	}
 
