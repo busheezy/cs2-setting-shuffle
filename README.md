@@ -9,6 +9,7 @@ sensitivity wheel uses 24 evenly spaced values, shuffles their positions each sp
 2. To customize the sensitivity range, copy `.env.example` to `.env` and set the minimum and maximum.
    Both endpoints are inclusive. Use up to two decimal places and values
    between `0.01` and `100`.
+   Set `SHUFFLE_DPI` to your mouse DPI for the wheel's eDPI readout. It defaults to 800.
 3. On Windows, double-click **Start Settings Shuffle.bat**. It installs the
    dependencies, builds the app, and runs the server in the same window. Keep
    that window open while using the app. Close it to stop the server.
@@ -21,6 +22,10 @@ sensitivity wheel uses 24 evenly spaced values, shuffles their positions each sp
    [OBS Browser Source settings](https://obsproject.com/kb/browser-source)
 
 ## Stream controls
+
+Each shuffle places one negative sensitivity on a randomly selected wheel
+pocket marked with purple stripes and a minus sign. Landing on it writes the
+negative value to the generated config.
 
 - Press **Shuffle settings** in the control panel. On Windows, set
   `SHUFFLE_HOTKEY=F13` in `.env` to also shuffle while CS2 has focus. The app

@@ -28,7 +28,12 @@ export function getRange() {
 	if (min >= max) {
 		throw new Error('SHUFFLE_MIN must be below SHUFFLE_MAX.');
 	}
-	return { min: min / 100, max: max / 100 };
+	const rawDpi = getSetting('SHUFFLE_DPI') ?? '800';
+	const dpi = Number(rawDpi);
+	if (!/^\d+$/.test(rawDpi) || !Number.isSafeInteger(dpi) || dpi < 1) {
+		throw new Error('SHUFFLE_DPI must be a positive whole number.');
+	}
+	return { min: min / 100, max: max / 100, dpi };
 }
 
 function getSetting(name: string) {
@@ -55,7 +60,7 @@ export function startShuffle() {
 	if (current?.status === 'rolling') {
 		return null;
 	}
-	const { min, max } = getRange();
+	const { min, max, dpi } = getRange();
 	const id = randomUUID();
 	const pockets = drawWheelPockets(min, max, id);
 	const winningPocket = randomInt(pockets.length);
@@ -68,6 +73,7 @@ export function startShuffle() {
 		id,
 		min,
 		max,
+		dpi,
 		value,
 		winningPocket,
 		startedAt: Date.now()

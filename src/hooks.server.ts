@@ -4,11 +4,12 @@ import { startHotkeys } from '$lib/server/hotkeys';
 import { error, type Handle } from '@sveltejs/kit';
 
 export async function init() {
-	if (building || process.platform !== 'win32' || !('SHUFFLE_HOTKEY' in env)) {
+	if (building || process.platform !== 'win32') {
 		return;
 	}
 
-	const shortcut = env.SHUFFLE_HOTKEY.trim();
+	const settings: Record<string, string | undefined> = env;
+	const shortcut = settings.SHUFFLE_HOTKEY?.trim();
 	if (!shortcut) {
 		return;
 	}

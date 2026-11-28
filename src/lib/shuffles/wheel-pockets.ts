@@ -12,10 +12,19 @@ export function drawWheelPockets(min: number, max: number, id?: string) {
 	if (id !== undefined) {
 		seed = Number.parseInt(id.slice(0, 8), 16);
 	}
-	return Array.from({ length: wheelPocketCount }, () => {
+	const pockets = Array.from({ length: wheelPocketCount }, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		const index = Math.floor((seed / 4294967296) * remaining.length);
 		const [value] = remaining.splice(index, 1);
 		return value ?? min;
+	});
+
+	const invertedSeed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+	const invertedPocket = Math.floor((invertedSeed / 4294967296) * wheelPocketCount);
+	return pockets.map((value, index) => {
+		if (index === invertedPocket) {
+			return -value;
+		}
+		return value;
 	});
 }

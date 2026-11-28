@@ -8,6 +8,7 @@ export type SensitivityRoll = {
 	id: string;
 	min: number;
 	max: number;
+	dpi: number;
 	value: number;
 	winningPocket: number;
 	startedAt: number;

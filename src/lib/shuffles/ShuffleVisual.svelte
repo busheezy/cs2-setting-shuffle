@@ -11,4 +11,11 @@
 	const Visual = $derived(visuals[shuffle.roll.kind]);
 </script>
 
-<Visual min={shuffle.roll.min} max={shuffle.roll.max} {shuffle} {sound} {showHeading} />
+<Visual
+	min={shuffle.roll.min}
+	max={shuffle.roll.max}
+	dpi={shuffle.roll.dpi}
+	{shuffle}
+	{sound}
+	{showHeading}
+/>

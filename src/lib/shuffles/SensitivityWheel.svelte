@@ -11,12 +11,14 @@
 	const {
 		min,
 		max,
+		dpi,
 		shuffle = null,
 		sound = false,
 		showHeading = true
 	}: {
 		min: number;
 		max: number;
+		dpi: number;
 		shuffle?: Shuffle | null;
 		sound?: boolean;
 		showHeading?: boolean;
@@ -41,11 +43,14 @@
 	const pocket = $derived(
 		(pocketCount - (Math.round(rotation / pocketAngle) % pocketCount)) % pocketCount
 	);
-	const display = $derived.by(() => {
+	const displayedValue = $derived.by(() => {
 		if (!roll) {
-			return '--.--';
+			return undefined;
 		}
-		return formatSensitivity(pocketValue(pocket));
+		if (status !== 'rolling') {
+			return roll.value;
+		}
+		return pocketValue(pocket);
 	});
 
 	function pocketValue(index: number) {
@@ -53,7 +58,7 @@
 	}
 
 	function pocketHue(index: number) {
-		const value = pocketValue(index);
+		const value = Math.abs(pocketValue(index));
 		const fraction = (value - min) / (max - min);
 		return 120 * (1 - fraction);
 	}
@@ -198,6 +203,7 @@
 				{#each pockets as index (index)}
 					<span
 						class="wedge"
+						class:inverted={pocketValue(index) < 0}
 						style:--pocket-hue={pocketHue(index)}
 						style:--angle={String(index * pocketAngle) + 'deg'}
 					></span>
@@ -212,14 +218,30 @@
 				{/each}
 			</div>
 			<div class="hub">
-				<strong>{display}</strong>
-				<span class="dpi">800 DPI</span>
+				{#if displayedValue === undefined}
+					<strong>--.--</strong>
+				{:else}
+					<strong>{formatSensitivity(displayedValue)}</strong>
+				{/if}
+				<span class="dpi">{dpi} DPI</span>
+				<span class="dpi">
+					{#if displayedValue === undefined}
+						— eDPI
+					{:else}
+						{Number((Math.abs(displayedValue) * dpi).toFixed(2))} eDPI
+					{/if}
+				</span>
 			</div>
 		</div>
 	</div>
 
 	{#if status === 'ready' && landing !== undefined}
-		<span class="result" role="status">Sensitivity {formatSensitivity(landing)} at 800 DPI</span>
+		<span class="result" role="status">
+			Sensitivity {formatSensitivity(landing)}
+			{#if landing < 0}
+				(inverted)
+			{/if}
+		</span>
 	{:else if status === 'failed'}
 		<span class="result" role="status">Could not save the sensitivity config.</span>
 	{/if}
@@ -296,6 +318,10 @@
 		clip-path: polygon(50% 50%, 43.35% 0, 56.65% 0);
 		background: hsl(var(--pocket-hue) 64% 31%);
 		transform: rotate(var(--angle));
+	}
+
+	.wedge.inverted {
+		background: repeating-linear-gradient(135deg, #66218a 0 5px, #963dbb 5px 10px);
 	}
 
 	.peg {

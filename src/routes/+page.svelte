@@ -6,7 +6,7 @@
 	import SensitivityWheel from '$lib/shuffles/SensitivityWheel.svelte';
 	import { formatSensitivity, rollDuration, type Shuffle } from '$lib/shuffles/sensitivity';
 
-	let range = $state<{ min: number; max: number } | null>(null);
+	let range = $state<Pick<Shuffle['roll'], 'min' | 'max' | 'dpi'> | null>(null);
 	let shuffle = $state<Shuffle | null>(null);
 	let pending = $state(false);
 	let connectionError = $state('');
@@ -130,7 +130,7 @@
 					<ShuffleVisual {shuffle} showHeading={false} />
 				{/key}
 			{:else if range}
-				<SensitivityWheel min={range.min} max={range.max} showHeading={false} />
+				<SensitivityWheel min={range.min} max={range.max} dpi={range.dpi} showHeading={false} />
 			{/if}
 		</section>
 	</div>
