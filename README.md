@@ -10,7 +10,7 @@ sensitivity wheel uses 24 evenly spaced values, shuffles their positions each sp
    Both endpoints are inclusive. Use up to two decimal places and values
    between `0.01` and `100`.
    Set `SHUFFLE_DPI` to your mouse DPI for the wheel's eDPI readout. It defaults to 800.
-3. On Windows, double-click **Start Settings Shuffle.bat**. It installs the
+3. On Windows, double-click **start.bat**. It installs the
    dependencies, builds the app, and runs the server in the same window. Keep
    that window open while using the app. Close it to stop the server.
    To start from a terminal, run `npm ci`, `npm run build`, then `npm start`.
@@ -20,6 +20,9 @@ sensitivity wheel uses 24 evenly spaced values, shuffles their positions each sp
    **Control audio via OBS** to mix the shuffle sound separately. Keep the
    source loaded between scenes if you want it to follow an ongoing shuffle.
    [OBS Browser Source settings](https://obsproject.com/kb/browser-source)
+
+If you cloned the project with Git, double-click **update.bat**
+to pull updates. Then use the start launcher to rebuild and run the app.
 
 ## Stream controls
 
