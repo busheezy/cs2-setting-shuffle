@@ -210,7 +210,7 @@
 				{/each}
 				{#each pockets as index (index)}
 					<span class="pocket" style:--angle={String(index * pocketAngle) + 'deg'}>
-						{formatSensitivity(pocketValue(index))}
+						{formatSensitivity(Math.abs(pocketValue(index)))}
 					</span>
 				{/each}
 				{#each pockets as index (index)}
@@ -221,7 +221,7 @@
 				{#if displayedValue === undefined}
 					<strong>--.--</strong>
 				{:else}
-					<strong>{formatSensitivity(displayedValue)}</strong>
+					<strong>{formatSensitivity(Math.abs(displayedValue))}</strong>
 				{/if}
 				<span class="dpi">{dpi} DPI</span>
 				<span class="dpi">
@@ -231,15 +231,18 @@
 						{Number((Math.abs(displayedValue) * dpi).toFixed(2))} eDPI
 					{/if}
 				</span>
+				{#if status === 'ready' && landing !== undefined && landing < 0}
+					<span class="dpi inverted-label">Inverted Y</span>
+				{/if}
 			</div>
 		</div>
 	</div>
 
 	{#if status === 'ready' && landing !== undefined}
 		<span class="result" role="status">
-			Sensitivity {formatSensitivity(landing)}
+			Sensitivity {formatSensitivity(Math.abs(landing))}
 			{#if landing < 0}
-				(inverted)
+				(vertical aim inverted)
 			{/if}
 		</span>
 	{:else if status === 'failed'}
@@ -381,5 +384,9 @@
 		font:
 			700 clamp(10px, 4cqw, 14px)/1 'Segoe UI',
 			sans-serif;
+	}
+
+	.inverted-label {
+		color: #e8b6ff;
 	}
 </style>

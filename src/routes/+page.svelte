@@ -123,7 +123,10 @@
 					{:else}
 						<span class="confirmed">Confirmed via {executeKey}</span>
 					{/if}
-					<code>sensitivity {formatSensitivity(shuffle.roll.value)}</code>
+					<code>sensitivity {formatSensitivity(Math.abs(shuffle.roll.value))}</code>
+					{#if shuffle.roll.value < 0}
+						<span>Inverted Y</span>
+					{/if}
 				</p>
 			{/if}
 		</section>

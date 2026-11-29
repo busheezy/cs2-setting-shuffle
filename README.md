@@ -26,9 +26,9 @@ to pull updates. Then use the start launcher to rebuild and run the app.
 
 ## Stream controls
 
-Each shuffle places one negative sensitivity on a randomly selected wheel
-pocket marked with purple stripes and a minus sign. Landing on it writes the
-negative value to the generated config.
+Each shuffle marks one random wheel pocket with purple stripes. Landing on it
+shows **Inverted Y** and writes `mouse_inverty true` to the generated config.
+Other pockets write `mouse_inverty false`. The sensitivity stays positive.
 
 - Press **Shuffle settings** in the control panel. On Windows, set
   `SHUFFLE_HOTKEY=F13` in `.env` to also shuffle while CS2 has focus. The app
