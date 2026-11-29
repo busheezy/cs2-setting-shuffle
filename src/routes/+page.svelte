@@ -11,6 +11,7 @@
 	let pending = $state(false);
 	let connectionError = $state('');
 	let actionError = $state('');
+	let executeKey = $state('');
 	const busy = $derived(pending || shuffle?.status === 'rolling');
 	const message = $derived.by(() => {
 		const error = connectionError || actionError;
@@ -28,6 +29,7 @@
 			(snapshot) => {
 				connectionError = '';
 				range = snapshot.range;
+				executeKey = snapshot.executeKey;
 				const next = snapshot.shuffle;
 				if (!next) {
 					if (
@@ -115,9 +117,11 @@
 			{:else if shuffle?.status === 'ready'}
 				<p class="config-status" role="status">
 					{#if shuffle.confirmedAt === undefined}
-						<span>Press <kbd>F14</kbd> in CS2</span>
+						{#if executeKey}
+							<span>Press <kbd>{executeKey}</kbd> in CS2</span>
+						{/if}
 					{:else}
-						<span class="confirmed">Confirmed via F14</span>
+						<span class="confirmed">Confirmed via {executeKey}</span>
 					{/if}
 					<code>sensitivity {formatSensitivity(shuffle.roll.value)}</code>
 				</p>

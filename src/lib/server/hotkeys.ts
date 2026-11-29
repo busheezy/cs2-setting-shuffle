@@ -1,4 +1,5 @@
 import type { EventEmitter } from 'node:events';
+import { env } from '$env/dynamic/private';
 import { confirmApply, startShuffle } from './shuffle';
 
 const modifierFlags = new Map([
@@ -8,15 +9,33 @@ const modifierFlags = new Map([
 ]);
 const hotkeyMessage = 0x0312;
 const hotkeyId = 1;
-const applyKey = 0x7d;
 const reloadHotkeys = 'settings-shuffle:reload-hotkeys';
 const lifecycle: Pick<EventEmitter, 'emit' | 'off' | 'once'> = process;
 
-function readShortcut(shortcut: string) {
+export function getExecuteKey() {
+	const settings: Record<string, string | undefined> = env;
+	const key = (settings.SHUFFLE_EXECUTE_KEY ?? 'F14').trim().toUpperCase();
+	if (!/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key)) {
+		throw new Error('SHUFFLE_EXECUTE_KEY must be a letter, digit, or F1 through F24.');
+	}
+	return key;
+}
+
+function virtualKeyCode(key: string) {
+	if (key.length > 1) {
+		return 0x6f + Number(key.slice(1));
+	}
+	return key.charCodeAt(0);
+}
+
+function readShortcut(shortcut: string, executeKey: string) {
 	const parts = shortcut.split('+').map((part) => part.trim().toLowerCase());
 	const key = parts.pop()?.toUpperCase() ?? '';
-	if (!/^(?:[A-Z0-9]|F[1-9]|F1[0135-9]|F2[0-4])$/.test(key)) {
-		throw new Error('Use a letter, digit, or F1–F24 except F12 and F14.');
+	if (!/^(?:[A-Z0-9]|F[1-9]|F1[013-9]|F2[0-4])$/.test(key)) {
+		throw new Error('Use a letter, digit, or F1 through F24 except F12.');
+	}
+	if (key === executeKey) {
+		throw new Error('SHUFFLE_HOTKEY and SHUFFLE_EXECUTE_KEY must use different keys.');
 	}
 
 	let flags = 0x4000;
@@ -28,10 +47,7 @@ function readShortcut(shortcut: string) {
 		flags |= flag;
 	}
 
-	let virtualKey = key.charCodeAt(0);
-	if (key.length > 1) {
-		virtualKey = 0x6f + Number(key.slice(1));
-	}
+	const virtualKey = virtualKeyCode(key);
 	return { flags, virtualKey };
 }
 
@@ -44,7 +60,9 @@ function triggerShuffle() {
 }
 
 export async function startHotkeys(shortcut: string) {
-	const { flags, virtualKey } = readShortcut(shortcut);
+	const executeKey = getExecuteKey();
+	const { flags, virtualKey } = readShortcut(shortcut, executeKey);
+	const applyKey = virtualKeyCode(executeKey);
 	const { default: koffi } = await import('koffi');
 	const user32 = koffi.load('user32.dll');
 	const kernel32 = koffi.load('kernel32.dll');

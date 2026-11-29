@@ -2,7 +2,7 @@ import type { Shuffle } from '$lib/shuffles/sensitivity';
 
 type Range = Pick<Shuffle['roll'], 'min' | 'max' | 'dpi'>;
 
-type Snapshot = { range: Range; shuffle: Shuffle | null };
+type Snapshot = { range: Range; shuffle: Shuffle | null; executeKey: string };
 
 export async function requestShuffle() {
 	const response = await fetch('/api/shuffle', {

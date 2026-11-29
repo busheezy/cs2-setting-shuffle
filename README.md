@@ -33,7 +33,7 @@ negative value to the generated config.
 - Press **Shuffle settings** in the control panel. On Windows, set
   `SHUFFLE_HOTKEY=F13` in `.env` to also shuffle while CS2 has focus. The app
   registers the shortcut itself. Use a letter, digit, or F1 through F24
-  (except F12 and F14). Add modifiers with `+`, for example
+  (except F12 and the execute key). Add modifiers with `+`, for example
   `SHUFFLE_HOTKEY=Alt+Shift+F8`. Leave the setting blank to disable hotkeys.
 - When the overlay shows **Locked in**, the latest config is ready. **Download config**
   serves the same result. By default, the server writes to `output/setting-shuffle.cfg`.
@@ -46,8 +46,11 @@ negative value to the generated config.
 
   Direct output requires write access to that directory. Use the game's console to
   bind an unused key with `bind "F14" "exec setting-shuffle.cfg"`. Press it
-  physically after the overlay locks. When hotkeys are enabled, the app observes
-  F14 and records your confirmation for the latest ready config. With project-local output, copy the current
+  physically after the overlay locks. To use another key, change
+  `SHUFFLE_EXECUTE_KEY` in `.env`, use the same key in the CS2 bind, and restart
+  the app. The execute key defaults to F14 and accepts a letter, digit, or F1
+  through F24. When hotkeys are enabled, the app observes that key and records
+  confirmation for the latest ready config. With project-local output, copy the current
   config into CS2's cfg directory before pressing the bind.
 
 ## Audio credit

@@ -1,4 +1,5 @@
 import { error, json } from '@sveltejs/kit';
+import { getExecuteKey } from '$lib/server/hotkeys';
 import { getRange, getShuffle, startShuffle } from '$lib/server/shuffle';
 import type { RequestHandler } from './$types';
 
@@ -6,7 +7,10 @@ const headers = { 'cache-control': 'no-store' };
 
 export const GET: RequestHandler = () => {
 	try {
-		return json({ range: getRange(), shuffle: getShuffle() }, { headers });
+		return json(
+			{ range: getRange(), shuffle: getShuffle(), executeKey: getExecuteKey() },
+			{ headers }
+		);
 	} catch (error) {
 		let message = 'Invalid shuffle configuration.';
 		if (error instanceof Error) {
