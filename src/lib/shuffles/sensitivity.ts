@@ -19,6 +19,8 @@ export type Shuffle = {
 	status: 'rolling' | 'ready' | 'failed';
 	completedAt?: number;
 	confirmedAt?: number;
+	sentAt?: number | undefined;
+	executionError?: string | undefined;
 };
 
 export function formatSensitivity(value: number) {

@@ -20,6 +20,12 @@ if errorlevel 1 (
     goto failed
 )
 
+call npm.cmd run setup
+if errorlevel 1 (
+    echo Could not set up Settings Shuffle.
+    goto failed
+)
+
 call npm.cmd run build
 if errorlevel 1 (
     echo Could not build Settings Shuffle.

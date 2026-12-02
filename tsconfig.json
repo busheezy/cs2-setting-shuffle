@@ -10,6 +10,7 @@
 		"noUnusedParameters": true,
 		"verbatimModuleSyntax": true,
 		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
 		"skipLibCheck": true
 	}
 }

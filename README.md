@@ -3,26 +3,55 @@
 A localhost control panel and a transparent 1920 x 1080 OBS browser source. The
 sensitivity wheel uses 24 evenly spaced values, shuffles their positions each spin, and saves a CS2 config after the wheel stops. Executing the config applies the sensitivity and prints it in the console.
 
-## Run locally
+## Quick start on Windows
 
-1. Install Node.js 22.12 or later.
-2. To customize the sensitivity range, copy `.env.example` to `.env` and set the minimum and maximum.
-   Both endpoints are inclusive. Use up to two decimal places and values
-   between `0.01` and `100`.
-   Set `SHUFFLE_DPI` to your mouse DPI for the wheel's eDPI readout. It defaults to 800.
-3. On Windows, double-click **start.bat**. It installs the
-   dependencies, builds the app, and runs the server in the same window. Keep
-   that window open while using the app. Close it to stop the server.
-   To start from a terminal, run `npm ci`, `npm run build`, then `npm start`.
-4. Open the control panel at `http://127.0.0.1:5173`.
-5. In OBS, add a Browser Source at `http://127.0.0.1:5173/overlay`. Set its
-   width to `1920`, height to `1080`, and custom frame rate to `60`. Enable
-   **Control audio via OBS** to mix the shuffle sound separately. Keep the
-   source loaded between scenes if you want it to follow an ongoing shuffle.
+1. Install Node.js 22.12 or later and CS2 through Steam.
+2. Plug in a Pico already running the Pico Troll RP firmware. Close Pico Troll
+   Companion and any serial monitor using it.
+3. Pull the latest project with **update.bat**, then double-click **start.bat**.
+   The launcher installs dependencies, finds CS2 (including other Steam library
+   drives), creates a private GSI token, installs the GSI config, and builds and
+   starts the app. No COM number, device serial number, token, or game path needs
+   to be entered.
+4. Restart CS2 after the first setup. Run this once in its console:
+
+   ```text
+   bind "F13" "exec setting-shuffle.cfg"
+   ```
+
+5. Open `http://127.0.0.1:5173`. Keep the launcher window open while playing.
+6. In OBS, add a Browser Source at `http://127.0.0.1:5173/overlay`, sized
+   `1920` by `1080` with custom frame rate `60`. Enable **Control audio via OBS**
+   and keep the source loaded between scenes.
    [OBS Browser Source settings](https://obsproject.com/kb/browser-source)
 
-If you cloned the project with Git, double-click **update.bat**
-to pull updates. Then use the start launcher to rebuild and run the app.
+The app detects the Pico again every round, so changing USB ports or COM numbers
+needs no reconfiguration. If several matching Picos are connected, unplug the
+extras. A missing Pico does not prevent the app from starting: connect it before
+the next round. Automatic detection supports Windows and the existing Pico Troll
+firmware with both USB console and data interfaces enabled. A blank or differently
+configured Pico needs that firmware first.
+
+Setup only writes this app's GSI config in the detected CS2 cfg directory; spins
+write `setting-shuffle.cfg` there. If setup reports access denied, give your
+Windows account write access to that cfg directory and rerun the launcher.
+
+To customize sensitivity or DPI, edit the automatically created `.env`. Defaults
+are sensitivity `0.5`?`5` and `800` DPI. Sensitivity bounds accept up to two decimal
+places between `0.01` and `100`. Preserve the generated token and output setting.
+For terminal use: `npm ci`, `npm run setup`, `npm run build`, then `npm start`.
+
+## Updates through Git
+
+Keep using **update.bat** to pull changes, then **start.bat** to rebuild and run.
+The launcher runs setup each time, preserves the local GSI token and preferences,
+and refreshes the detected CS2 output path. Each person's ignored `.env` is created
+locally; no COM settings, tokens, or machine-specific paths need to be committed
+or shared. The GSI file is only rewritten when its content changes.
+
+If an older setup has `PICO_PORT` or `SERIAL_OF_PICO` filled in, those explicit
+advanced overrides remain respected. Clear them once to use automatic detection.
+New installations use automatic detection by default.
 
 ## Stream controls
 
@@ -31,27 +60,42 @@ shows **Inverted Y** and writes `mouse_inverty true` to the generated config.
 Other pockets write `mouse_inverty false`. The sensitivity stays positive.
 
 - Press **Shuffle settings** in the control panel. On Windows, set
-  `SHUFFLE_HOTKEY=F13` in `.env` to also shuffle while CS2 has focus. The app
+  `SHUFFLE_HOTKEY=F15` in `.env` to also shuffle while CS2 has focus. The app
   registers the shortcut itself. Use a letter, digit, or F1 through F24
   (except F12 and the execute key). Add modifiers with `+`, for example
   `SHUFFLE_HOTKEY=Alt+Shift+F8`. Leave the setting blank to disable hotkeys.
 - When the overlay shows **Locked in**, the latest config is ready. **Download config**
-  serves the same result. By default, the server writes to `output/setting-shuffle.cfg`.
-  To save directly into the approved Windows CS2 installation, set this line in `.env`
-  and restart the app:
+  serves the same result. Round-triggered spins automatically send F13 through the
+  Pico. Manual button/hotkey spins still require pressing the execute key yourself.
+- To use a different execute key, change `SHUFFLE_EXECUTE_KEY` in `.env`, update
+  the CS2 bind, and restart the app. Pico execution supports F1 through F24.
+  The shuffle hotkey must use a different key.
 
-  ```dotenv
-  SHUFFLE_OUTPUT="C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\setting-shuffle.cfg"
-  ```
+## Automatic rounds with Pico
 
-  Direct output requires write access to that directory. Use the game's console to
-  bind an unused key with `bind "F14" "exec setting-shuffle.cfg"`. Press it
-  physically after the overlay locks. To use another key, change
-  `SHUFFLE_EXECUTE_KEY` in `.env`, use the same key in the CS2 bind, and restart
-  the app. The execute key defaults to F14 and accepts a letter, digit, or F1
-  through F24. When hotkeys are enabled, the app observes that key and records
-  confirmation for the latest ready config. With project-local output, copy the current
-  config into CS2's cfg directory before pressing the bind.
+The app accepts authenticated CS2 Game State Integration updates at
+`http://127.0.0.1:5173/api/gamestate`. It spins once during each live match round's
+freeze time, including when first connected during freeze time. Warmup and
+spectating another player do not trigger spins. The existing Pico Troll RP
+firmware already accepts the newline-terminated `f13` command at 115200 baud;
+no firmware changes are required.
+
+The launcher handles GSI installation and configuration. Advanced overrides remain
+available in `.env`: `PICO_PORT` selects a specific COM port, while `SERIAL_OF_PICO`
+selects a device by serial number. Leave both blank for automatic detection.
+`SERIAL_VENDOR_ID` and `SERIAL_PRODUCT_ID` default to `2E8A` and `101F`.
+
+After the roughly nine-second spin, the app saves the config and sends F13.
+Execution is skipped if the foreground window is not titled `Counter-Strike 2`,
+GSI has been silent for over five seconds, or the round has ended or changed.
+A skipped or failed execution is shown in the control panel and is not retried;
+the saved config remains available for manual execution. Manual button/hotkey
+spins retain manual execution. The Pico is reopened for each automatic execution,
+so a reconnected device can be used on the next round.
+
+“Sent F13 via Pico” reports serial delivery, not confirmation from CS2. The
+existing firmware sends no acknowledgement. The integration uses GSI and USB
+keyboard input; it does not access game processes or memory.
 
 ## Audio credit
 

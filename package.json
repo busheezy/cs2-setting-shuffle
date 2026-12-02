@@ -10,6 +10,7 @@
 		"dev": "vite dev --host 127.0.0.1 --port 5173 --strictPort",
 		"build": "vite build",
 		"start": "node --experimental-strip-types --env-file-if-exists=.env src/start.ts",
+		"setup": "node --experimental-strip-types src/setup.ts",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint . && prettier --check .",
 		"format": "prettier --write ."
@@ -35,6 +36,8 @@
 	},
 	"dependencies": {
 		"koffi": "^3.3.8",
-		"matter-js": "0.20.0"
+		"matter-js": "0.20.0",
+		"serialport": "^13.0.0",
+		"zod": "^4.6.7"
 	}
 }

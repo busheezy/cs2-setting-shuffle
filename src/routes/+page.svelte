@@ -21,6 +21,9 @@
 		if (shuffle?.status === 'failed') {
 			return 'Config could not be saved. Check the server output path.';
 		}
+		if (shuffle?.executionError) {
+			return shuffle.executionError;
+		}
 		return '';
 	});
 
@@ -116,7 +119,9 @@
 				<p class="error" role="status">{message}</p>
 			{:else if shuffle?.status === 'ready'}
 				<p class="config-status" role="status">
-					{#if shuffle.confirmedAt === undefined}
+					{#if shuffle.sentAt !== undefined}
+						<span class="confirmed">Sent {executeKey} via Pico</span>
+					{:else if shuffle.confirmedAt === undefined}
 						{#if executeKey}
 							<span>Press <kbd>{executeKey}</kbd> in CS2</span>
 						{/if}

@@ -14,7 +14,7 @@ const lifecycle: Pick<EventEmitter, 'emit' | 'off' | 'once'> = process;
 
 export function getExecuteKey() {
 	const settings: Record<string, string | undefined> = env;
-	const key = (settings.SHUFFLE_EXECUTE_KEY ?? 'F14').trim().toUpperCase();
+	const key = (settings.SHUFFLE_EXECUTE_KEY ?? 'F13').trim().toUpperCase();
 	if (!/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key)) {
 		throw new Error('SHUFFLE_EXECUTE_KEY must be a letter, digit, or F1 through F24.');
 	}

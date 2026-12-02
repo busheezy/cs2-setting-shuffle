@@ -6,9 +6,9 @@ import { env } from '$env/dynamic/private';
 import { rollDuration, type SensitivityRoll, type Shuffle } from '$lib/shuffles/sensitivity';
 
 import { drawWheelPockets } from '$lib/shuffles/wheel-pockets';
+import { findCs2CfgDirectories } from './cs2-installation';
 
 export const configName = 'setting-shuffle.cfg';
-const approvedCfgDirectory = String.raw`C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg`;
 let current: Shuffle | null = null;
 
 export function getShuffle() {
@@ -57,7 +57,7 @@ export function getConfig(roll: SensitivityRoll) {
 	return `sensitivity ${value}\nmouse_inverty ${inverted}\necho "Sensitivity set to: ${value}"\nsnd_sos_start_soundevent ui.rush.slidein.attack\n`;
 }
 
-export function startShuffle() {
+export function startShuffle(execute?: () => Promise<void>) {
 	if (current?.status === 'rolling') {
 		return null;
 	}
@@ -80,22 +80,38 @@ export function startShuffle() {
 		startedAt: Date.now()
 	};
 	current = { roll, status: 'rolling' };
-	void finishShuffle(roll);
+	void finishShuffle(roll, execute);
 	return current;
 }
 
-async function finishShuffle(roll: SensitivityRoll) {
+async function finishShuffle(roll: SensitivityRoll, execute?: () => Promise<void>) {
 	await setTimeout(rollDuration);
 	try {
-		await saveConfig(roll);
-		current = { roll, status: 'ready', completedAt: Date.now() };
+		await saveConfig(roll, execute !== undefined);
 	} catch (error) {
 		console.error('Could not save the shuffle config.', error);
 		current = { roll, status: 'failed', completedAt: Date.now() };
+		return;
 	}
+	let executionError: string | undefined;
+	let sentAt: number | undefined;
+	if (execute) {
+		try {
+			await execute();
+			sentAt = Date.now();
+		} catch (error) {
+			console.error('Could not execute the shuffle config.', error);
+			executionError =
+				'Config saved, but Pico execution failed or was skipped. Check the server log.';
+			if (error instanceof Error) {
+				executionError = `Config saved. ${error.message}`;
+			}
+		}
+	}
+	current = { roll, status: 'ready', completedAt: Date.now(), sentAt, executionError };
 }
 
-async function saveConfig(roll: SensitivityRoll) {
+async function saveConfig(roll: SensitivityRoll, automatic: boolean) {
 	const workspace = await realpath(process.cwd());
 	const output = resolve(workspace, getSetting('SHUFFLE_OUTPUT') ?? `output/${configName}`);
 	const directory = dirname(output);
@@ -103,29 +119,28 @@ async function saveConfig(roll: SensitivityRoll) {
 		throw new Error(`SHUFFLE_OUTPUT must end in ${configName}.`);
 	}
 
-	const approvedSteamOutput =
-		process.platform === 'win32' && !relative(directory, approvedCfgDirectory);
-	let canonicalDirectory: string;
-	let stagingDirectory: string;
-	if (approvedSteamOutput) {
-		canonicalDirectory = await realpath(directory);
-		if (relative(canonicalDirectory, approvedCfgDirectory)) {
-			throw new Error('The approved CS2 cfg directory resolves to a different location.');
-		}
-		stagingDirectory = await prepareLocalDirectory(workspace, resolve(workspace, 'output'));
-	} else {
-		canonicalDirectory = await prepareLocalDirectory(workspace, directory);
-		stagingDirectory = canonicalDirectory;
-	}
-
+	const canonicalDirectory = await outputDirectory(workspace, directory, automatic);
 	const destination = resolve(canonicalDirectory, configName);
-	const temporary = resolve(stagingDirectory, `.${roll.id}.tmp`);
+	const temporary = resolve(canonicalDirectory, `.${roll.id}.tmp`);
 	try {
 		await writeFile(temporary, getConfig(roll), { flag: 'wx' });
 		await rename(temporary, destination);
 	} finally {
 		await rm(temporary, { force: true });
 	}
+}
+
+async function outputDirectory(workspace: string, directory: string, automatic: boolean) {
+	const installedDirectories = await findCs2CfgDirectories();
+	const canonicalDirectory = await realpath(directory).catch(() => directory);
+	const installed = installedDirectories.some((path) => !relative(path, canonicalDirectory));
+	if (installed) {
+		return canonicalDirectory;
+	}
+	if (automatic) {
+		throw new Error('CS2 output is not configured. Run start.bat to set up this computer.');
+	}
+	return prepareLocalDirectory(workspace, directory);
 }
 
 async function prepareLocalDirectory(workspace: string, directory: string) {
