@@ -12,11 +12,17 @@ const portsSchema = z.array(
 );
 
 type Port = z.infer<typeof portsSchema>[number];
+const picoUsbIds = new Set(['2e8a:101f', '239a:80f4']);
 
 function matchesPico(port: Port, settings: Record<string, string | undefined>) {
 	const vendor = (settings.SERIAL_VENDOR_ID || '2E8A').toLowerCase();
 	const product = (settings.SERIAL_PRODUCT_ID || '101F').toLowerCase();
-	return port.vendorId?.toLowerCase() === vendor && port.productId?.toLowerCase() === product;
+	const configuredId = `${vendor}:${product}`;
+	const deviceId = `${port.vendorId ?? ''}:${port.productId ?? ''}`.toLowerCase();
+	if (configuredId === '2e8a:101f') {
+		return picoUsbIds.has(deviceId);
+	}
+	return deviceId === configuredId;
 }
 
 function matchesDataPort(port: Port, serialNumber: string | undefined) {

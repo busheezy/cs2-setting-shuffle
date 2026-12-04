@@ -83,7 +83,10 @@ no firmware changes are required.
 The launcher handles GSI installation and configuration. Advanced overrides remain
 available in `.env`: `PICO_PORT` selects a specific COM port, while `SERIAL_OF_PICO`
 selects a device by serial number. Leave both blank for automatic detection.
-`SERIAL_VENDOR_ID` and `SERIAL_PRODUCT_ID` default to `2E8A` and `101F`.
+Automatic detection accepts both the original `2E8A:101F` USB ID and the
+CircuitPython Pico ID `239A:80F4`. Existing settings containing `2E8A` and `101F`
+also accept both IDs, so upgrading CircuitPython needs no settings change.
+Other `SERIAL_VENDOR_ID` and `SERIAL_PRODUCT_ID` values select an exact USB ID.
 
 After the roughly nine-second spin, the app saves the config and sends F13.
 Execution is skipped if the foreground window is not titled `Counter-Strike 2`,
