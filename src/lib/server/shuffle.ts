@@ -54,7 +54,11 @@ function readBound(raw: string) {
 export function getConfig(roll: SensitivityRoll) {
 	const value = String(Math.abs(roll.value));
 	const inverted = String(roll.value < 0);
-	return `sensitivity ${value}\nmouse_inverty ${inverted}\necho "Sensitivity set to: ${value}"\nsnd_sos_start_soundevent ui.rush.slidein.attack\n`;
+	let sound = String.raw`sounds\buttons\button9`;
+	if (roll.value < 0) {
+		sound = String.raw`sounds\buttons\button8`;
+	}
+	return `sensitivity ${value}\nmouse_inverty ${inverted}\necho "Sensitivity set to: ${value}"\nplay ${sound}\n`;
 }
 
 export function startShuffle(execute?: () => Promise<void>) {
